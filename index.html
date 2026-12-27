@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StudentHub — Interactive Student Productivity Dashboard to monitor academic progress, manage tasks, track study sessions, and analyze productivity.">
+  <title>StudentHub – Interactive Student Productivity Dashboard</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+
+  <!-- Optimized Google Fonts Loading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Prevent theme flash before first paint -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('studenthub-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-layout">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar Navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" data-nav-link="dashboard" aria-label="StudentHub Home">
+          <img src="assets/icons/logo.svg" alt="StudentHub logo" class="brand-logo" width="36" height="36">
+          <div class="brand-text">
+            <span class="brand-name">StudentHub</span>
+            <span class="brand-tag">Academic OS</span>
+          </div>
+        </a>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <ul class="nav-list" role="list">
+          <li>
+            <button type="button" class="nav-item is-active" data-view="dashboard" aria-current="page">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+              </svg>
+              <span>Dashboard</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="tasks">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+              <span>My Tasks</span>
+              <span id="nav-pending-badge" class="nav-badge" aria-label="Pending tasks count">—</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="progress">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+              </svg>
+              <span>Academic Progress</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="analytics">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              <span>Study Analytics</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="settings">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              <span>Settings</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="student-profile-card" class="student-card" aria-label="Student Profile">
+          <div class="student-avatar" id="student-avatar" aria-hidden="true">--</div>
+          <div class="student-meta">
+            <p class="student-name" id="student-name">Loading student...</p>
+            <p class="student-program" id="student-program">Fetching profile</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="sidebar-open-btn" class="icon-btn mobile-only" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Dashboard Overview</h1>
+            <p id="page-subtitle" class="page-subtitle">Monitor your study hours, tasks, and semester momentum.</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="refresh-data-btn" class="btn btn-ghost" aria-label="Reload dashboard data">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span class="btn-label">Refresh</span>
+          </button>
+
+          <button type="button" id="theme-toggle-btn" class="btn btn-secondary" aria-label="Toggle dark mode" aria-pressed="false">
+            <svg class="theme-icon theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="theme-icon theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span id="theme-toggle-label" class="btn-label">Dark Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main id="main-content" class="main-content" tabindex="-1">
+        <!-- Live status announcements for screen readers -->
+        <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- Loading Indicator -->
+        <section id="loading-state" class="loading-state" aria-label="Loading dashboard data" aria-busy="true">
+          <div class="loading-banner">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Loading student productivity data...</span>
+          </div>
+          <div class="skeleton-grid">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+          <div class="skeleton-panel"></div>
+        </section>
+
+        <!-- Error State -->
+        <section id="error-state" class="error-state" role="alert" hidden>
+          <div class="error-card">
+            <svg class="error-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <div>
+              <h2 class="error-title">Unable to load dashboard data</h2>
+              <p id="error-message" class="error-message">There was a problem fetching the student dataset. Please make sure you are running the app via a local HTTP server (such as VS Code Live Server).</p>
+              <button type="button" id="retry-fetch-btn" class="btn btn-primary">Retry Loading Data</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dashboard Content Container (shown after successful fetch) -->
+        <div id="dashboard-content" class="dashboard-content" hidden>
+          <!-- Section B: KPI Overview Cards -->
+          <section id="section-overview" class="dashboard-section" data-views="dashboard" aria-labelledby="heading-overview">
+            <div class="section-header">
+              <h2 id="heading-overview" class="section-title">Key Metrics</h2>
+              <span id="overview-semester-pill" class="meta-pill"></span>
+            </div>
+            <div id="kpi-grid" class="kpi-grid"></div>
+          </section>
+
+          <!-- Section C: Academic Performance Charts -->
+          <section id="section-performance" class="dashboard-section" data-views="dashboard analytics progress" aria-labelledby="heading-performance">
+            <div class="section-header">
+              <div>
+                <h2 id="heading-performance" class="section-title">Academic Performance &amp; Analytics</h2>
+                <p class="section-desc">Interactive breakdown of study hours, subject scores, and monthly productivity trends.</p>
+              </div>
+            </div>
+
+            <div class="charts-grid">
+              <!-- Chart 1: Weekly Study Hours -->
+              <article class="card chart-card" data-chart-views="dashboard analytics" aria-labelledby="chart-weekly-title">
+                <div class="card-header">
+                  <div>
+                    <h3 id="chart-weekly-title" class="card-title">Weekly Study Hours</h3>
+                    <p id="weekly-target-label" class="card-subtitle">Daily hours vs target</p>
+                  </div>
+                  <span id="weekly-total-pill" class="badge badge-indigo">0 hrs</span>
+                </div>
+                <figure class="chart-figure">
+                  <div id="chart-weekly-hours" class="chart-container" role="img" aria-labelledby="chart-weekly-title" aria-describedby="chart-weekly-summary"></div>
+                  <figcaption id="chart-weekly-summary" class="chart-summary"></figcaption>
+                </figure>
+              </article>
+
+              <!-- Chart 2: Subject-wise Performance -->
+              <article class="card chart-card" data-chart-views="dashboard progress analytics" aria-labelledby="chart-subject-title">
+                <div class="card-header">
+                  <div>
+                    <h3 id="chart-subject-title" class="card-title">Subject-wise Performance</h3>
+                    <p class="card-subtitle">Current assessment average (%)</p>
+                  </div>
+                  <span id="subject-avg-pill" class="badge badge-teal">Avg —%</span>
+                </div>
+                <figure class="chart-figure">
+                  <div id="chart-subject-performance" class="chart-container" role="img" aria-labelledby="chart-subject-title" aria-describedby="chart-subject-summary"></div>
+                  <figcaption id="chart-subject-summary" class="chart-summary"></figcaption>
+                </figure>
+              </article>
+
+              <!-- Chart 3: Monthly Productivity Trends -->
+              <article class="card chart-card chart-card-wide" data-chart-views="dashboard analytics" aria-labelledby="chart-monthly-title">
+                <div class="card-header card-header-wrap">
+                  <div>
+                    <h3 id="chart-monthly-title" class="card-title">Monthly Productivity Trends</h3>
+                    <p class="card-subtitle">6-month progression across productivity score and study volume</p>
+                  </div>
+                  <div class="segmented-control" role="group" aria-label="Monthly chart metric">
+                    <button type="button" class="segmented-btn is-active" data-trend-metric="productivity" aria-pressed="true">Productivity %</button>
+                    <button type="button" class="segmented-btn" data-trend-metric="hours" aria-pressed="false">Study Hours</button>
+                  </div>
+                </div>
+                <figure class="chart-figure">
+                  <div id="chart-monthly-trends" class="chart-container chart-container-wide" role="img" aria-labelledby="chart-monthly-title" aria-describedby="chart-monthly-summary"></div>
+                  <figcaption id="chart-monthly-summary" class="chart-summary"></figcaption>
+                </figure>
+              </article>
+            </div>
+          </section>
+
+          <!-- Section D: Task Management -->
+          <section id="section-tasks" class="dashboard-section" data-views="dashboard tasks" aria-labelledby="heading-tasks">
+            <div class="card">
+              <div class="card-header card-header-wrap">
+                <div>
+                  <h2 id="heading-tasks" class="section-title">Task Management</h2>
+                  <p class="section-desc">Search, filter, sort, and mark academic tasks complete.</p>
+                </div>
+                <span id="tasks-count-pill" class="meta-pill">0 tasks</span>
+              </div>
+
+              <!-- Controls Bar -->
+              <div class="task-controls" role="region" aria-label="Task Filters and Sorting">
+                <div class="control-group control-search">
+                  <label for="task-search" class="control-label">Search tasks</label>
+                  <div class="search-input-wrap">
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="task-search" class="form-input" placeholder="Search by task or subject...">
+                  </div>
+                </div>
+
+                <div class="control-group">
+                  <label for="task-status-filter" class="control-label">Status</label>
+                  <select id="task-status-filter" class="form-select">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <label for="task-priority-filter" class="control-label">Priority</label>
+                  <select id="task-priority-filter" class="form-select">
+                    <option value="all">All Priorities</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <label for="task-sort" class="control-label">Sort by</label>
+                  <select id="task-sort" class="form-select">
+                    <option value="due-asc">Due Date (Earliest)</option>
+                    <option value="due-desc">Due Date (Latest)</option>
+                    <option value="priority-desc">Priority (High to Low)</option>
+                  </select>
+                </div>
+
+                <div class="control-group control-clear">
+                  <button type="button" id="clear-filters-btn" class="btn btn-ghost">Reset Filters</button>
+                </div>
+              </div>
+
+              <!-- Task Table -->
+              <div class="table-wrapper">
+                <table class="task-table" aria-describedby="heading-tasks">
+                  <thead>
+                    <tr>
+                      <th scope="col">Task</th>
+                      <th scope="col">Subject</th>
+                      <th scope="col">Due Date</th>
+                      <th scope="col">Priority</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tasks-tbody"></tbody>
+                </table>
+              </div>
+
+              <div id="tasks-empty" class="empty-state" hidden>
+                <p>No tasks match your current search or filter criteria.</p>
+                <button type="button" id="empty-reset-btn" class="btn btn-secondary">Clear All Filters</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section E & F: Study Activity & Subject Progress -->
+          <div class="split-grid" data-views-container="dashboard progress analytics">
+            <!-- Section E: Recent Study Activity -->
+            <section id="section-activity" class="dashboard-section card" data-views="dashboard analytics" aria-labelledby="heading-activity">
+              <div class="card-header">
+                <div>
+                  <h2 id="heading-activity" class="section-title">Recent Study Activity</h2>
+                  <p class="section-desc">Latest logged focus sessions and duration.</p>
+                </div>
+                <span id="activity-total-pill" class="badge badge-indigo">0 sessions</span>
+              </div>
+              <ol id="activity-timeline" class="activity-timeline"></ol>
+            </section>
+
+            <!-- Section F: Subject Progress Tracking -->
+            <section id="section-progress" class="dashboard-section card" data-views="dashboard progress" aria-labelledby="heading-progress">
+              <div class="card-header">
+                <div>
+                  <h2 id="heading-progress" class="section-title">Subject Progress</h2>
+                  <p class="section-desc">Syllabus modules completed across enrolled courses.</p>
+                </div>
+                <span id="progress-overall-pill" class="badge badge-teal">0% avg</span>
+              </div>
+              <div id="subject-progress-list" class="progress-list"></div>
+            </section>
+          </div>
+
+          <!-- Section G: Settings & Preferences -->
+          <section id="section-settings" class="dashboard-section" data-views="settings" aria-labelledby="heading-settings" hidden>
+            <div class="card settings-card">
+              <div class="card-header">
+                <div>
+                  <h2 id="heading-settings" class="section-title">Dashboard Settings &amp; Preferences</h2>
+                  <p class="section-desc">Customize appearance and dashboard behavior. Changes are saved automatically in your browser.</p>
+                </div>
+              </div>
+
+              <div class="settings-list">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <h3 class="setting-name">Appearance Theme</h3>
+                    <p class="setting-help">Switch between clean Light mode and low-glare Dark mode.</p>
+                  </div>
+                  <div class="segmented-control" role="group" aria-label="Theme Selection">
+                    <button type="button" class="segmented-btn" data-theme-choice="light" aria-pressed="true">Light</button>
+                    <button type="button" class="segmented-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+                  </div>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <label for="setting-weekly-goal" class="setting-name">Daily Study Target (Hours)</label>
+                    <p class="setting-help">Sets the reference target line on your Weekly Study Hours chart.</p>
+                  </div>
+                  <div class="setting-control-inline">
+                    <input type="range" id="setting-weekly-goal" min="2" max="8" step="0.5" value="4">
+                    <output id="setting-weekly-goal-value" for="setting-weekly-goal" class="mono-badge">4.0 hrs/day</output>
+                  </div>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <label for="setting-compact-table" class="setting-name">Compact Task Table Rows</label>
+                    <p class="setting-help">Reduce vertical padding in the Task Management table to view more items at once.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="setting-compact-table">
+                    <span class="switch-slider" aria-hidden="true"></span>
+                    <span class="sr-only">Toggle compact task table rows</span>
+                  </label>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <label for="setting-hide-completed" class="setting-name">Hide Completed Tasks by Default</label>
+                    <p class="setting-help">Automatically filter the task list to Pending tasks when opening the dashboard.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="setting-hide-completed">
+                    <span class="switch-slider" aria-hidden="true"></span>
+                    <span class="sr-only">Hide completed tasks by default</span>
+                  </label>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <label for="setting-reduced-motion" class="setting-name">Reduce Motion &amp; Transitions</label>
+                    <p class="setting-help">Minimize animations for charts, progress bars, and interactive panels.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="setting-reduced-motion">
+                    <span class="switch-slider" aria-hidden="true"></span>
+                    <span class="sr-only">Reduce motion and transitions</span>
+                  </label>
+                </div>
+
+                <div class="setting-row setting-row-danger">
+                  <div class="setting-info">
+                    <h3 class="setting-name">Reset Saved Preferences &amp; Task Progress</h3>
+                    <p class="setting-help">Restore default theme, settings, and original task completion states from <code>data.json</code>.</p>
+                  </div>
+                  <button type="button" id="reset-all-btn" class="btn btn-secondary">Reset to Defaults</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Floating Chart Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip" role="status" aria-hidden="true" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
